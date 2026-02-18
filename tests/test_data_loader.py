@@ -1,11 +1,5 @@
 """
 Tests for the data_loader module.
-
-Covers:
-    - File loading and parsing
-    - Column schema validation
-    - Data integrity checks
-    - Dataset summary generation
 """
 
 import numpy as np
@@ -24,7 +18,7 @@ from src.data_loader import (
 )
 
 
-# ── Load Dataset Tests ────────────────────────────────────────────────
+# Load Dataset Tests
 
 
 class TestLoadDataset:
@@ -64,7 +58,7 @@ class TestLoadDataset:
         assert pd.api.types.is_integer_dtype(df["cycle"])
 
 
-# ── Load RUL Tests ────────────────────────────────────────────────────
+# Load RUL Tests
 
 
 class TestLoadRul:
@@ -98,7 +92,7 @@ class TestLoadRul:
             load_rul("nonexistent_rul.txt")
 
 
-# ── Column Validation Tests ──────────────────────────────────────────
+# Column Validation Tests
 
 
 class TestValidateColumns:
@@ -127,7 +121,7 @@ class TestValidateColumns:
         assert "sensor_21" in result["missing"]
 
 
-# ── Data Integrity Tests ─────────────────────────────────────────────
+# Data Integrity Tests
 
 
 class TestValidateDataIntegrity:
@@ -162,7 +156,7 @@ class TestValidateDataIntegrity:
         assert result["checks"]["sequential_cycles"]["passed"] is True
 
 
-# ── Dataset Summary Tests ─────────────────────────────────────────────
+# Dataset Summary Tests
 
 
 class TestGetDatasetSummary:

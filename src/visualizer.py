@@ -1,28 +1,8 @@
 """
-Visualization Module for Engine Diagnostics Dashboard.
+Plotting functions for the dashboard.
 
-This module provides all plotting functions used in the Streamlit
-dashboard.  Every function returns a ``matplotlib.figure.Figure`` object
-(never calls ``plt.show()``) so that Streamlit can render it with
-``st.pyplot(fig)``.
-
-Plotting standards:
-    - Consistent color palette (seaborn "muted")
-    - Titles, axis labels, and legends on every plot
-    - ``fig.tight_layout()`` for clean spacing
-    - Figures returned, not displayed inline
-
-Functions:
-    plot_sensor_trends: Sensor values over cycles for one engine.
-    plot_degradation: RUL vs cycle for selected engines.
-    plot_correlation_heatmap: Sensor-to-sensor correlation matrix.
-    plot_sensor_distributions: Histogram/KDE for sensor columns.
-    plot_anomalies: Sensor trend with anomaly points highlighted.
-    plot_actual_vs_predicted: Scatter of true vs predicted RUL.
-    plot_prediction_error_distribution: Residual histogram.
-    plot_feature_importance: Horizontal bar chart of importances.
-    plot_rul_distribution: Distribution of RUL values in dataset.
-    plot_engine_lifecycle: Multi-sensor overlay for one engine.
+All functions return a matplotlib Figure object so Streamlit
+can display them with st.pyplot().
 """
 
 import matplotlib.pyplot as plt
@@ -30,7 +10,7 @@ import numpy as np
 import pandas as pd
 import seaborn as sns
 
-# ── Global Style ──────────────────────────────────────────────────────
+# Global Style
 
 sns.set_theme(style="whitegrid", palette="muted")
 
@@ -40,7 +20,7 @@ _WIDE_FIGSIZE = (12, 6)
 _SQUARE_FIGSIZE = (8, 8)
 
 
-# ── Sensor Trend Plots ───────────────────────────────────────────────
+# Sensor Trend Plots
 
 
 def plot_sensor_trends(
@@ -59,8 +39,6 @@ def plot_sensor_trends(
     Returns:
         A matplotlib Figure.
 
-    Example:
-        >>> fig = plot_sensor_trends(df, engine_id=1, sensors=["sensor_2", "sensor_3"])
     """
     engine_data = df[df["engine_id"] == engine_id].sort_values("cycle")
 
@@ -82,7 +60,7 @@ def plot_sensor_trends(
     return fig
 
 
-# ── Degradation Plot ─────────────────────────────────────────────────
+# Degradation Plot
 
 
 def plot_degradation(
@@ -112,7 +90,7 @@ def plot_degradation(
     return fig
 
 
-# ── Correlation Heatmap ──────────────────────────────────────────────
+# Correlation Heatmap
 
 
 def plot_correlation_heatmap(
@@ -148,7 +126,7 @@ def plot_correlation_heatmap(
     return fig
 
 
-# ── Sensor Distribution Plots ────────────────────────────────────────
+# Sensor Distribution Plots
 
 
 def plot_sensor_distributions(
@@ -184,7 +162,7 @@ def plot_sensor_distributions(
     return fig
 
 
-# ── Anomaly Visualization ────────────────────────────────────────────
+# Anomaly Visualization
 
 
 def plot_anomalies(
@@ -223,7 +201,7 @@ def plot_anomalies(
     return fig
 
 
-# ── Actual vs Predicted ──────────────────────────────────────────────
+# Actual vs Predicted
 
 
 def plot_actual_vs_predicted(
@@ -260,7 +238,7 @@ def plot_actual_vs_predicted(
     return fig
 
 
-# ── Prediction Error Distribution ────────────────────────────────────
+# Prediction Error Distribution
 
 
 def plot_prediction_error_distribution(
@@ -291,7 +269,7 @@ def plot_prediction_error_distribution(
     return fig
 
 
-# ── Feature Importance ────────────────────────────────────────────────
+# Feature Importance
 
 
 def plot_feature_importance(
@@ -319,7 +297,7 @@ def plot_feature_importance(
     return fig
 
 
-# ── RUL Distribution ─────────────────────────────────────────────────
+# RUL Distribution
 
 
 def plot_rul_distribution(df: pd.DataFrame) -> plt.Figure:
@@ -340,7 +318,7 @@ def plot_rul_distribution(df: pd.DataFrame) -> plt.Figure:
     return fig
 
 
-# ── Engine Lifecycle ──────────────────────────────────────────────────
+# Engine Lifecycle
 
 
 def plot_engine_lifecycle(

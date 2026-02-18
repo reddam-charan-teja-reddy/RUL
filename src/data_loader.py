@@ -1,44 +1,8 @@
 """
-Data Loader Module for CMAPSS FD001 Dataset.
+Loads and validates the NASA CMAPSS FD001 dataset.
 
-This module handles loading, parsing, and validating the NASA CMAPSS
-Turbofan Engine Degradation dataset (FD001 subset). The raw data files
-are space-delimited text with no headers, and contain a trailing space
-on each line that may create an extra NaN column during parsing.
-
-Functions:
-    load_dataset: Load a train/test data file into a DataFrame.
-    load_rul: Load the true RUL values for test engines.
-    validate_columns: Verify the DataFrame has the expected column schema.
-    validate_data_integrity: Check for nulls, duplicates, and range issues.
-    get_dataset_summary: Return a concise summary dictionary.
-
-Column Schema (26 columns):
-    engine_id, cycle, op_setting_1, op_setting_2, op_setting_3,
-    sensor_1 through sensor_21
-
-Sensor Physical Mappings (CMAPSS documentation):
-    sensor_1  (T2)       : Total temperature at fan inlet
-    sensor_2  (T24)      : Total temperature at LPC outlet
-    sensor_3  (T30)      : Total temperature at HPC outlet
-    sensor_4  (T50)      : Total temperature at LPT outlet
-    sensor_5  (P2)       : Pressure at fan inlet
-    sensor_6  (P15)      : Total pressure in bypass-duct
-    sensor_7  (P30)      : Total pressure at HPC outlet
-    sensor_8  (Nf)       : Physical fan speed
-    sensor_9  (Nc)       : Physical core speed
-    sensor_10 (epr)      : Engine pressure ratio (P50/P2)
-    sensor_11 (Ps30)     : Static pressure at HPC outlet
-    sensor_12 (phi)      : Ratio of fuel flow to Ps30
-    sensor_13 (NRf)      : Corrected fan speed
-    sensor_14 (NRc)      : Corrected core speed
-    sensor_15 (BPR)      : Bypass ratio
-    sensor_16 (farB)     : Burner fuel-air ratio
-    sensor_17 (htBleed)  : Bleed enthalpy
-    sensor_18 (Nf_dmd)   : Demanded fan speed
-    sensor_19 (PCNfR_dmd): Demanded corrected fan speed
-    sensor_20 (W31)      : HPT coolant bleed
-    sensor_21 (W32)      : LPT coolant bleed
+The raw files are space-delimited with no headers and 26 columns:
+engine_id, cycle, 3 operational settings, and 21 sensor readings.
 """
 
 import os
@@ -48,7 +12,7 @@ import numpy as np
 import pandas as pd
 
 
-# ── Column Definitions ─────────────────────────────────────────────────
+# Column Definitions
 
 COLUMN_NAMES: list[str] = (
     ["engine_id", "cycle"]
@@ -88,7 +52,7 @@ SENSOR_DESCRIPTIONS: dict[str, dict[str, str]] = {
 }
 
 
-# ── Loading Functions ──────────────────────────────────────────────────
+# Loading Functions
 
 
 def load_dataset(filepath: str) -> pd.DataFrame:
@@ -105,15 +69,7 @@ def load_dataset(filepath: str) -> pd.DataFrame:
     Returns:
         DataFrame with 26 columns named according to ``COLUMN_NAMES``.
 
-    Raises:
-        FileNotFoundError: If *filepath* does not exist.
-        ValueError: If the file cannot be parsed into the expected
-                    26-column schema after cleanup.
 
-    Example:
-        >>> df = load_dataset("data/raw/train_FD001.txt")
-        >>> df.shape[1]
-        26
     """
     if not os.path.isfile(filepath):
         raise FileNotFoundError(f"Dataset file not found: {filepath}")
@@ -150,13 +106,7 @@ def load_rul(filepath: str) -> pd.Series:
     Returns:
         A pandas Series of RUL values indexed from 1 (matching engine IDs).
 
-    Raises:
-        FileNotFoundError: If *filepath* does not exist.
 
-    Example:
-        >>> rul = load_rul("data/raw/RUL_FD001.txt")
-        >>> rul.index[0]
-        1
     """
     if not os.path.isfile(filepath):
         raise FileNotFoundError(f"RUL file not found: {filepath}")
@@ -167,7 +117,7 @@ def load_rul(filepath: str) -> pd.Series:
     return rul["RUL"]
 
 
-# ── Validation Functions ───────────────────────────────────────────────
+# Validation Functions
 
 
 def validate_columns(df: pd.DataFrame) -> dict[str, Any]:
@@ -184,10 +134,6 @@ def validate_columns(df: pd.DataFrame) -> dict[str, Any]:
             - ``missing`` (list[str]): Columns expected but absent.
             - ``extra`` (list[str]): Columns present but unexpected.
 
-    Example:
-        >>> result = validate_columns(df)
-        >>> result["valid"]
-        True
     """
     expected = set(COLUMN_NAMES)
     actual = set(df.columns.tolist())
@@ -219,10 +165,6 @@ def validate_data_integrity(df: pd.DataFrame) -> dict[str, Any]:
         A dictionary with a ``passed`` boolean and detailed results for
         each check.
 
-    Example:
-        >>> report = validate_data_integrity(df)
-        >>> report["passed"]
-        True
     """
     checks: dict[str, Any] = {}
 
@@ -295,7 +237,7 @@ def validate_data_integrity(df: pd.DataFrame) -> dict[str, Any]:
     return {"passed": all_passed, "checks": checks}
 
 
-# ── Summary Function ───────────────────────────────────────────────────
+# Summary Function
 
 
 def get_dataset_summary(df: pd.DataFrame) -> dict[str, Any]:
@@ -315,10 +257,6 @@ def get_dataset_summary(df: pd.DataFrame) -> dict[str, Any]:
             - ``max_cycles``: Longest engine lifecycle.
             - ``dtypes``: Column dtype summary.
 
-    Example:
-        >>> summary = get_dataset_summary(df)
-        >>> summary["num_engines"]
-        100
     """
     cycles_per_engine = df.groupby("engine_id")["cycle"].max()
 

@@ -1,11 +1,5 @@
 """
 Tests for the model_trainer module.
-
-Covers:
-    - Model training
-    - Evaluation metrics
-    - Feature importance extraction
-    - Model save/load persistence
 """
 
 import numpy as np
@@ -24,7 +18,7 @@ from src.model_trainer import (
 from src.preprocessor import compute_rul, prepare_features_and_target
 
 
-# ── Helper Fixture ────────────────────────────────────────────────────
+# Helper Fixture
 
 
 @pytest.fixture
@@ -36,7 +30,7 @@ def trained_model_and_data(sample_train_df):
     return model, X, y
 
 
-# ── Training Tests ────────────────────────────────────────────────────
+# Training Tests
 
 
 class TestTrainModel:
@@ -60,7 +54,7 @@ class TestTrainModel:
         assert len(preds) == X.shape[0]
 
 
-# ── Evaluation Tests ──────────────────────────────────────────────────
+# Evaluation Tests
 
 
 class TestEvaluateModel:
@@ -98,7 +92,7 @@ class TestEvaluateModel:
         assert metrics["r2"] > 0
 
 
-# ── Feature Importance Tests ─────────────────────────────────────────
+# Feature Importance Tests
 
 
 class TestFeatureImportance:
@@ -136,7 +130,7 @@ class TestFeatureImportance:
             get_feature_importance(model, ["a", "b"])
 
 
-# ── Predictions Tests ─────────────────────────────────────────────────
+# Predictions Tests
 
 
 class TestGetPredictions:
@@ -155,7 +149,7 @@ class TestGetPredictions:
         assert np.issubdtype(preds.dtype, np.number)
 
 
-# ── Persistence Tests ─────────────────────────────────────────────────
+# Persistence Tests
 
 
 class TestPersistence:

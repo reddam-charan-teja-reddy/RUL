@@ -1,18 +1,8 @@
 """
-Data Preprocessing Module for CMAPSS FD001 Dataset.
+Preprocessing for CMAPSS data.
 
-This module transforms raw loaded data into model-ready features.
-Key operations include computing Remaining Useful Life (RUL),
-identifying and removing low-variance sensors, normalizing features,
-and splitting data into feature matrices and targets.
-
-Functions:
-    compute_rul: Calculate RUL for each engine cycle.
-    identify_low_variance_sensors: Find near-constant sensor columns.
-    drop_low_variance: Remove specified columns from a DataFrame.
-    normalize_features: Apply MinMaxScaler to selected columns.
-    prepare_features_and_target: Split processed data into X and y.
-    get_processing_summary: Compare before/after processing states.
+Handles RUL computation, low-variance sensor removal,
+feature normalization, and train/test splitting.
 """
 
 from typing import Any
@@ -24,7 +14,7 @@ from sklearn.preprocessing import MinMaxScaler
 from src.data_loader import SENSOR_COLUMNS, OP_SETTING_COLUMNS
 
 
-# ── RUL Computation ───────────────────────────────────────────────────
+# RUL Computation
 
 
 def compute_rul(df: pd.DataFrame, clip_limit: int | None = 125) -> pd.DataFrame:
@@ -45,13 +35,7 @@ def compute_rul(df: pd.DataFrame, clip_limit: int | None = 125) -> pd.DataFrame:
     Returns:
         A copy of *df* with an additional ``RUL`` column.
 
-    Raises:
-        ValueError: If ``engine_id`` or ``cycle`` columns are missing.
 
-    Example:
-        >>> processed = compute_rul(raw_df, clip_limit=125)
-        >>> processed.loc[processed.groupby("engine_id")["cycle"].idxmax(), "RUL"].unique()
-        array([0])
     """
     for col in ("engine_id", "cycle"):
         if col not in df.columns:
@@ -69,7 +53,7 @@ def compute_rul(df: pd.DataFrame, clip_limit: int | None = 125) -> pd.DataFrame:
     return result
 
 
-# ── Low-Variance Detection ────────────────────────────────────────────
+# Low-Variance Detection
 
 
 def identify_low_variance_sensors(
@@ -93,10 +77,6 @@ def identify_low_variance_sensors(
     Returns:
         List of column names whose variance is below *threshold*.
 
-    Example:
-        >>> low_var = identify_low_variance_sensors(processed_df, threshold=0.01)
-        >>> "sensor_1" in low_var
-        True
     """
     if columns is None:
         columns = [c for c in SENSOR_COLUMNS + OP_SETTING_COLUMNS if c in df.columns]
@@ -117,16 +97,12 @@ def drop_low_variance(
     Returns:
         DataFrame without the dropped columns.
 
-    Example:
-        >>> cleaned = drop_low_variance(df, ["sensor_1", "sensor_5"])
-        >>> "sensor_1" in cleaned.columns
-        False
     """
     existing = [c for c in columns if c in df.columns]
     return df.drop(columns=existing)
 
 
-# ── Normalization ─────────────────────────────────────────────────────
+# Normalization
 
 
 def normalize_features(
@@ -150,9 +126,6 @@ def normalize_features(
     Returns:
         A tuple of ``(normalized_df, fitted_scaler)``.
 
-    Example:
-        >>> norm_df, scaler = normalize_features(train_df)
-        >>> norm_test_df, _ = normalize_features(test_df, scaler=scaler)
     """
     result = df.copy()
 
@@ -168,7 +141,7 @@ def normalize_features(
     return result, scaler
 
 
-# ── Feature / Target Split ────────────────────────────────────────────
+# Feature / Target Split
 
 
 # Columns that are identifiers, not features
@@ -189,13 +162,7 @@ def prepare_features_and_target(
         Tuple ``(X, y)`` where X is the feature DataFrame and y is the
         RUL Series.
 
-    Raises:
-        ValueError: If ``RUL`` column is missing.
 
-    Example:
-        >>> X, y = prepare_features_and_target(processed_df)
-        >>> "engine_id" in X.columns
-        False
     """
     if "RUL" not in df.columns:
         raise ValueError("DataFrame must contain a 'RUL' column. Run compute_rul() first.")
@@ -207,7 +174,7 @@ def prepare_features_and_target(
     return X, y
 
 
-# ── Processing Summary ────────────────────────────────────────────────
+# Processing Summary
 
 
 def get_processing_summary(
@@ -223,10 +190,6 @@ def get_processing_summary(
         Dictionary summarizing changes: columns dropped, columns added,
         shape comparison.
 
-    Example:
-        >>> summary = get_processing_summary(raw_df, processed_df)
-        >>> summary["columns_dropped"]
-        ['sensor_1', 'sensor_5', ...]
     """
     before_cols = set(df_before.columns)
     after_cols = set(df_after.columns)

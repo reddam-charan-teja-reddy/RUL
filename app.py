@@ -1,19 +1,6 @@
 """
-Engine RUL Prediction & Diagnostics Dashboard.
-
-Streamlit application that orchestrates all analysis modules to present
-an interactive engine diagnostics and predictive maintenance dashboard.
-
-Run with:
-    streamlit run app.py
-
-Sections:
-    1. Dataset Overview
-    2. Data Quality
-    3. Degradation Analysis
-    4. Anomaly Detection
-    5. RUL Prediction
-    6. Engineering Insights
+Streamlit dashboard for engine RUL prediction.
+Run with: streamlit run app.py
 """
 
 import os
@@ -70,7 +57,7 @@ from src.visualizer import (
     plot_sensor_trends,
 )
 
-# ── Page Configuration ────────────────────────────────────────────────
+# Page Configuration
 
 st.set_page_config(
     page_title="Engine RUL Diagnostics",
@@ -78,7 +65,7 @@ st.set_page_config(
     layout="wide",
 )
 
-# ── Data Paths ────────────────────────────────────────────────────────
+# Data Paths
 
 DATA_DIR = os.path.join("data", "raw")
 TRAIN_PATH = os.path.join(DATA_DIR, "train_FD001.txt")
@@ -87,7 +74,7 @@ RUL_PATH = os.path.join(DATA_DIR, "RUL_FD001.txt")
 MODEL_PATH = os.path.join("models", "rf_rul_model.joblib")
 
 
-# ── Cached Data Loading ──────────────────────────────────────────────
+# Cached Data Loading
 
 
 @st.cache_data
@@ -156,18 +143,18 @@ def train_cached_model(X_train, y_train):
     return train_model(X_train, y_train, n_estimators=100, random_state=42)
 
 
-# ── Main Application ──────────────────────────────────────────────────
+# Main Application
 
 
 def main():
     """Main dashboard entry point."""
-    st.title("⚙️ Engine RUL Prediction & Diagnostics System")
+    st.title("Engine RUL Prediction")
     st.markdown(
-        "Interactive dashboard for NASA CMAPSS FD001 turbofan engine "
-        "degradation analysis and Remaining Useful Life prediction."
+        "Dashboard for analyzing engine sensor data and predicting "
+        "Remaining Useful Life using the NASA CMAPSS FD001 dataset."
     )
 
-    # ── Check if data exists ──────────────────────────────────────
+    # Check if data exists
     if not all(os.path.isfile(p) for p in [TRAIN_PATH, TEST_PATH, RUL_PATH]):
         st.error(
             "**Dataset files not found.** Please place the CMAPSS FD001 "
@@ -181,7 +168,7 @@ def main():
         )
         st.stop()
 
-    # ── Load data ─────────────────────────────────────────────────
+    # Load data
     train_df, test_df, rul_series = load_all_data()
     train_norm, test_norm, low_var_cols, scaler = preprocess_data(
         train_df, test_df, rul_series
@@ -197,21 +184,21 @@ def main():
     metrics = evaluate_model(model, X_test, y_test)
     importance_df = get_feature_importance(model, X_train.columns.tolist())
 
-    # ── Sidebar Navigation ────────────────────────────────────────
+    # Sidebar Navigation
     st.sidebar.header("Navigation")
     section = st.sidebar.radio(
         "Go to section:",
         [
-            "📊 Dataset Overview",
-            "🔍 Data Quality",
-            "📉 Degradation Analysis",
-            "⚠️ Anomaly Detection",
-            "🤖 RUL Prediction",
-            "💡 Engineering Insights",
+            "Dataset Overview",
+            "Data Quality",
+            "Degradation Analysis",
+            "Anomaly Detection",
+            "RUL Prediction",
+            "Insights",
         ],
     )
 
-    # ── Sidebar Filters ───────────────────────────────────────────
+    # Sidebar Filters
     st.sidebar.header("Filters")
     all_engine_ids = sorted(train_df["engine_id"].unique())
     selected_engine = st.sidebar.selectbox(
@@ -225,34 +212,31 @@ def main():
         default=available_sensors[:3] if available_sensors else [],
     )
 
-    # ── Section Routing ───────────────────────────────────────────
-    if section == "📊 Dataset Overview":
+    # Section Routing
+    if section == "Dataset Overview":
         render_dataset_overview(train_df, test_df, rul_series)
-    elif section == "🔍 Data Quality":
+    elif section == "Data Quality":
         render_data_quality(train_df, train_norm, low_var_cols, available_sensors)
-    elif section == "📉 Degradation Analysis":
+    elif section == "Degradation Analysis":
         train_with_rul = compute_rul(train_df, clip_limit=125)
         render_degradation_analysis(
             train_with_rul, selected_engine, selected_sensors, all_engine_ids
         )
-    elif section == "⚠️ Anomaly Detection":
+    elif section == "Anomaly Detection":
         render_anomaly_detection(train_norm, selected_engine, available_sensors)
-    elif section == "🤖 RUL Prediction":
+    elif section == "RUL Prediction":
         render_rul_prediction(metrics, y_test, y_pred, importance_df)
-    elif section == "💡 Engineering Insights":
+    elif section == "Insights":
         render_engineering_insights(importance_df, metrics)
 
 
-# ── Section Renderers ─────────────────────────────────────────────────
+# Section Renderers
 
 
 def render_dataset_overview(train_df, test_df, rul_series):
     """Render the Dataset Overview section."""
-    st.header("📊 Dataset Overview")
-    st.markdown(
-        "Summary of the NASA CMAPSS FD001 Turbofan Engine Degradation "
-        "dataset used in this analysis."
-    )
+    st.header("Dataset Overview")
+    st.markdown("Basic statistics about the loaded CMAPSS FD001 dataset.")
 
     summary = get_dataset_summary(train_df)
 
@@ -271,7 +255,7 @@ def render_dataset_overview(train_df, test_df, rul_series):
 
     # Sample data
     st.subheader("Sample Data (First 10 Rows)")
-    st.dataframe(train_df.head(10), use_container_width=True)
+    st.dataframe(train_df.head(10), width="stretch")
 
     # Column information
     st.subheader("Column Schema")
@@ -295,12 +279,12 @@ def render_dataset_overview(train_df, test_df, rul_series):
             "Non-Null": non_null,
             "Description": desc,
         })
-    st.dataframe(pd.DataFrame(schema_data), use_container_width=True)
+    st.dataframe(pd.DataFrame(schema_data), width="stretch")
 
 
 def render_data_quality(train_df, train_norm, low_var_cols, available_sensors):
     """Render the Data Quality section."""
-    st.header("🔍 Data Quality Analysis")
+    st.header("Data Quality")
 
     # Validation report
     st.subheader("Column Validation")
@@ -340,7 +324,7 @@ def render_data_quality(train_df, train_norm, low_var_cols, available_sensors):
 
     # Statistical summary
     st.subheader("Statistical Summary")
-    st.dataframe(train_df.describe().T, use_container_width=True)
+    st.dataframe(train_df.describe().T, width="stretch")
 
     # Distributions
     if available_sensors:
@@ -358,7 +342,7 @@ def render_data_quality(train_df, train_norm, low_var_cols, available_sensors):
 
 def render_degradation_analysis(train_rul_df, selected_engine, selected_sensors, all_engine_ids):
     """Render the Degradation Analysis section."""
-    st.header("📉 Degradation & Pattern Analysis")
+    st.header("Degradation Analysis")
 
     # RUL curve for selected engine
     st.subheader(f"RUL Degradation — Engine {selected_engine}")
@@ -396,13 +380,12 @@ def render_degradation_analysis(train_rul_df, selected_engine, selected_sensors,
 
 def render_anomaly_detection(train_norm, selected_engine, available_sensors):
     """Render the Anomaly Detection section."""
-    st.header("⚠️ Anomaly Detection")
+    st.header("Anomaly Detection")
 
     st.markdown(
-        "Anomaly detection uses **Z-score analysis** to flag data points "
-        "where sensor readings deviate significantly from normal operating "
-        "ranges. This helps identify engines that may be experiencing "
-        "accelerated degradation or sensor faults."
+        "Uses Z-score analysis to find data points where sensor values "
+        "are unusually far from normal. A higher threshold means only "
+        "extreme outliers are flagged."
     )
 
     # Threshold slider
@@ -456,7 +439,7 @@ def render_anomaly_detection(train_norm, selected_engine, available_sensors):
         st.subheader(f"Anomaly Details — Engine {selected_engine}")
         st.dataframe(
             details[["cycle", "max_zscore"] + available_sensors[:5]],
-            use_container_width=True,
+            width="stretch",
         )
     else:
         st.info(f"No anomalies detected for Engine {selected_engine} at this threshold.")
@@ -464,12 +447,11 @@ def render_anomaly_detection(train_norm, selected_engine, available_sensors):
 
 def render_rul_prediction(metrics, y_test, y_pred, importance_df):
     """Render the RUL Prediction section."""
-    st.header("🤖 RUL Prediction Performance")
+    st.header("RUL Prediction")
 
     st.markdown(
-        "A **Random Forest Regressor** is trained on processed sensor data "
-        "to predict the Remaining Useful Life of each engine. Below are "
-        "the model's performance metrics on the held-out test set."
+        "Random Forest model trained on the processed sensor data. "
+        "Results shown below are from the test set."
     )
 
     # Metrics cards
@@ -494,22 +476,21 @@ def render_rul_prediction(metrics, y_test, y_pred, importance_df):
     st.pyplot(fig)
 
     st.subheader("Feature Importance Table")
-    st.dataframe(importance_df, use_container_width=True)
+    st.dataframe(importance_df, width="stretch")
 
 
 def render_engineering_insights(importance_df, metrics):
     """Render the Engineering Insights section."""
-    st.header("💡 Engineering Insights")
+    st.header("Insights")
 
     # Top sensors
     top_features = importance_df.head(5)
     top_sensor_names = top_features["feature"].tolist()
 
-    st.subheader("Key Sensor Influence on Engine Health")
+    st.subheader("Most Important Sensors")
     st.markdown(
-        "The following sensors have the **greatest influence** on "
-        "predicting Remaining Useful Life, based on feature importance "
-        "from the trained Random Forest model:"
+        "These sensors had the biggest impact on RUL predictions "
+        "(based on feature importance from the Random Forest):"
     )
     for _, row in top_features.iterrows():
         feat = row["feature"]
@@ -526,80 +507,49 @@ def render_engineering_insights(importance_df, metrics):
     st.subheader("Degradation Patterns")
     st.markdown(
         """
-        Turbofan engines exhibit characteristic degradation patterns visible
-        in sensor readings:
+        Some general patterns in the FD001 data:
 
-        - **Temperature sensors** (T24, T30, T50) tend to **increase** over
-          the engine lifecycle as thermal efficiency degrades.
-        - **Pressure sensors** (P30, Ps30) show gradual decline reflecting
-          compressor wear.
-        - **Speed-related sensors** (NRf, NRc) deviate from baseline as
-          the control system compensates for degradation.
-        - The degradation is **gradual and monotonic** in FD001 (single fault
-          mode — HPC degradation), making it amenable to trend-based prediction.
+        - Temperature sensors (T24, T30, T50) tend to increase over time
+          as the engine degrades.
+        - Pressure sensors (P30, Ps30) gradually decline with compressor wear.
+        - Speed sensors (NRf, NRc) shift as the control system tries to
+          compensate for the degradation.
+        - Since FD001 only has one fault mode (HPC degradation), the
+          trends are fairly smooth and consistent.
         """
     )
 
-    st.subheader("Predictive Maintenance Value")
+    st.subheader("What the Model Results Mean")
     st.markdown(
         f"""
-        **Model Performance Context:**
-        - RMSE of **{metrics['rmse']:.2f}** cycles means predictions are,
-          on average, within ~{metrics['rmse']:.0f} cycles of the true RUL.
-        - R² of **{metrics['r2']:.4f}** indicates the model explains
-          {metrics['r2'] * 100:.1f}% of the variance in engine remaining life.
-
-        **Maintenance Implications:**
-        1. **Proactive Scheduling:** Engines with predicted RUL below a
-           safety threshold (e.g., 30 cycles) can be scheduled for
-           maintenance _before_ failure occurs.
-        2. **Cost Reduction:** Avoids both premature maintenance (wasting
-           remaining useful life) and late maintenance (risking failure).
-        3. **Fleet Optimisation:** Rank engines by predicted RUL to
-           prioritise inspection and maintenance resources.
+        - RMSE of **{metrics['rmse']:.2f}** cycles means the predictions
+          are off by about {metrics['rmse']:.0f} cycles on average.
+        - R² of **{metrics['r2']:.4f}** means the model explains
+          {metrics['r2'] * 100:.1f}% of the variation in engine life.
+        - Engines with low predicted RUL (say under 30 cycles) should
+          probably be inspected soon.
+        - Engines with lots of anomalies near end-of-life are higher
+          priority for maintenance.
         """
     )
 
-    st.subheader("Anomaly Detection in Predictive Maintenance")
+    st.subheader("Limitations")
     st.markdown(
         """
-        Anomaly detection complements RUL prediction by providing
-        **early warning signals** of unusual engine behaviour:
-
-        - **Sudden sensor spikes** may indicate incipient component failure
-          not yet reflected in the degradation trend.
-        - **False positives** are acceptable at moderate rates — they trigger
-          inspections, not automatic shutdowns.
-        - Engines with **high anomaly counts** approaching end-of-life are
-          higher-priority candidates for maintenance.
-        - Combining anomaly flags with RUL predictions creates a
-          **two-signal decision framework**: trend-based + event-based.
-
-        In production systems, these alerts would feed into a
-        Computerised Maintenance Management System (CMMS) for
-        work-order generation and scheduling.
-        """
-    )
-
-    st.subheader("Limitations & Future Work")
-    st.markdown(
-        """
-        - **FD001 is a single-condition, single-fault dataset.** Real
-          engines operate across multiple conditions and fault modes
-          (FD002–FD004 address this).
-        - **Z-score anomaly detection** assumes roughly normal sensor
-          distributions. More advanced methods (Isolation Forest, DBSCAN)
-          may capture complex patterns.
-        - **Random Forest** provides a strong baseline but deep learning
-          approaches (LSTM, Transformer) can capture temporal dependencies
-          in the sequential sensor data.
-        - **RUL clipping at 125** assumes a piecewise-linear degradation
-          model. The optimal clip value could be tuned.
+        - FD001 only covers one fault type and one operating condition.
+          The other subsets (FD002-FD004) are more complex.
+        - Z-score detection assumes sensor values are roughly normal.
+          Other methods like Isolation Forest could work better in
+          some cases.
+        - Random Forest doesn't capture time-series patterns.
+          Sequence models like LSTM could potentially do better.
+        - The RUL clip value of 125 is a common choice but might
+          not be optimal for every use case.
         """
     )
 
 
-# ── Entry Point ───────────────────────────────────────────────────────
+# Entry Point
 
 if __name__ == "__main__":
     main()

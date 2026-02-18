@@ -1,20 +1,8 @@
 """
-Anomaly Detection Module for Engine Sensor Data.
+Z-score based anomaly detection for engine sensor data.
 
-This module provides Z-score based anomaly detection to flag abnormal
-engine behavior in CMAPSS sensor data.  Anomalies may indicate
-accelerated degradation, sensor faults, or unusual operating conditions.
-
-In a predictive maintenance context, detected anomalies can trigger
-inspection workflows and are one signal among many (alongside RUL
-predictions) for maintenance scheduling decisions.
-
-Functions:
-    detect_anomalies_zscore: Flag rows where sensor readings deviate
-                              beyond a Z-score threshold.
-    get_anomaly_summary: Aggregate anomaly statistics across engines.
-    get_anomalous_engines: List engines exceeding an anomaly count.
-    get_anomaly_details: Return anomaly rows for a specific engine.
+Flags sensor readings that deviate too far from the mean,
+which can indicate degradation or sensor issues.
 """
 
 from typing import Any
@@ -25,7 +13,7 @@ import pandas as pd
 from src.data_loader import SENSOR_COLUMNS
 
 
-# ── Z-Score Anomaly Detection ─────────────────────────────────────────
+# Z-Score Anomaly Detection
 
 
 def detect_anomalies_zscore(
@@ -52,13 +40,7 @@ def detect_anomalies_zscore(
             - ``max_zscore`` (float): The maximum absolute Z-score
               across evaluated sensors for that row.
 
-    Raises:
-        ValueError: If no valid sensor columns are found.
 
-    Example:
-        >>> flagged = detect_anomalies_zscore(df, threshold=3.0)
-        >>> flagged["is_anomaly"].sum()
-        42
     """
     if columns is None:
         columns = [c for c in SENSOR_COLUMNS if c in df.columns]
@@ -85,7 +67,7 @@ def detect_anomalies_zscore(
     return result
 
 
-# ── Anomaly Summary ───────────────────────────────────────────────────
+# Anomaly Summary
 
 
 def get_anomaly_summary(df: pd.DataFrame) -> dict[str, Any]:
@@ -105,13 +87,7 @@ def get_anomaly_summary(df: pd.DataFrame) -> dict[str, Any]:
             - ``anomalies_per_engine``: Dictionary mapping engine_id to
               its anomaly count (only engines with anomalies > 0).
 
-    Raises:
-        ValueError: If ``is_anomaly`` column is missing.
 
-    Example:
-        >>> summary = get_anomaly_summary(flagged_df)
-        >>> summary["anomaly_percentage"]
-        0.42
     """
     if "is_anomaly" not in df.columns:
         raise ValueError(
@@ -140,7 +116,7 @@ def get_anomaly_summary(df: pd.DataFrame) -> dict[str, Any]:
     }
 
 
-# ── Engine-Level Queries ──────────────────────────────────────────────
+# Engine-Level Queries
 
 
 def get_anomalous_engines(
@@ -156,10 +132,6 @@ def get_anomalous_engines(
     Returns:
         Sorted list of engine IDs.
 
-    Example:
-        >>> engines = get_anomalous_engines(flagged_df, min_anomalies=5)
-        >>> len(engines)
-        12
     """
     if "is_anomaly" not in df.columns:
         raise ValueError("DataFrame must contain 'is_anomaly' column.")
@@ -181,10 +153,6 @@ def get_anomaly_details(
         DataFrame containing only the anomalous rows for *engine_id*.
         Returns an empty DataFrame if no anomalies exist for that engine.
 
-    Example:
-        >>> details = get_anomaly_details(flagged_df, engine_id=42)
-        >>> details.shape[0]
-        3
     """
     if "is_anomaly" not in df.columns:
         raise ValueError("DataFrame must contain 'is_anomaly' column.")

@@ -1,11 +1,5 @@
 """
 Tests for the preprocessor module.
-
-Covers:
-    - RUL computation correctness
-    - Low-variance sensor identification
-    - Feature normalization
-    - Feature/target splitting
 """
 
 import numpy as np
@@ -22,7 +16,7 @@ from src.preprocessor import (
 )
 
 
-# ── RUL Computation Tests ────────────────────────────────────────────
+# RUL Computation Tests
 
 
 class TestComputeRul:
@@ -73,7 +67,7 @@ class TestComputeRul:
         assert list(sample_train_df.columns) == original_cols
 
 
-# ── Low-Variance Tests ───────────────────────────────────────────────
+# Low-Variance Tests
 
 
 class TestLowVariance:
@@ -106,7 +100,7 @@ class TestLowVariance:
         assert result.shape == sample_train_df.shape
 
 
-# ── Normalization Tests ──────────────────────────────────────────────
+# Normalization Tests
 
 
 class TestNormalization:
@@ -135,7 +129,7 @@ class TestNormalization:
         assert result.shape[0] == sample_test_df.shape[0]
 
 
-# ── Feature/Target Split Tests ───────────────────────────────────────
+# Feature/Target Split Tests
 
 
 class TestPrepareFeatures:
@@ -164,7 +158,7 @@ class TestPrepareFeatures:
             prepare_features_and_target(sample_train_df)
 
 
-# ── Processing Summary Tests ─────────────────────────────────────────
+# Processing Summary Tests
 
 
 class TestProcessingSummary:

@@ -1,10 +1,5 @@
 """
 Tests for the anomaly_detector module.
-
-Covers:
-    - Z-score anomaly flagging
-    - Anomaly summary statistics
-    - Engine-level anomaly queries
 """
 
 import numpy as np
@@ -20,7 +15,7 @@ from src.anomaly_detector import (
 from src.data_loader import SENSOR_COLUMNS
 
 
-# ── Anomaly Detection Tests ──────────────────────────────────────────
+# Anomaly Detection Tests
 
 
 class TestDetectAnomalies:
@@ -75,7 +70,7 @@ class TestDetectAnomalies:
             detect_anomalies_zscore(df, columns=[])
 
 
-# ── Anomaly Summary Tests ────────────────────────────────────────────
+# Anomaly Summary Tests
 
 
 class TestAnomalySummary:
@@ -103,7 +98,7 @@ class TestAnomalySummary:
             get_anomaly_summary(sample_train_df)
 
 
-# ── Anomalous Engines Tests ─────────────────────────────────────────
+# Anomalous Engines Tests
 
 
 class TestAnomalousEngines:
@@ -123,7 +118,7 @@ class TestAnomalousEngines:
         assert result == []
 
 
-# ── Anomaly Details Tests ─────────────────────────────────────────────
+# Anomaly Details Tests
 
 
 class TestAnomalyDetails:

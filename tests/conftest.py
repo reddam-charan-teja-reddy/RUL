@@ -1,8 +1,8 @@
 """
-Shared pytest fixtures for the Engine RUL test suite.
+Shared pytest fixtures for the RUL tests.
 
-Provides synthetic DataFrames that mimic the structure of CMAPSS FD001
-data, allowing tests to run without the actual dataset files.
+Creates fake DataFrames that match the CMAPSS FD001 format so tests
+don't need the real data files.
 """
 
 import numpy as np

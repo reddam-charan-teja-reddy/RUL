@@ -1,25 +1,8 @@
 """
-Model Training Module for RUL Prediction.
+Trains and evaluates a Random Forest model for RUL prediction.
 
-This module trains a RandomForestRegressor to predict Remaining Useful
-Life (RUL) from processed engine sensor data.  It provides functions for
-training, evaluation, feature importance extraction, and model
-persistence via joblib.
-
-Model choice rationale:
-    - Handles non-linear sensor-to-RUL relationships well
-    - Provides built-in feature importance via impurity reduction
-    - Robust to outliers and noisy sensor readings
-    - Requires minimal hyperparameter tuning for a strong baseline
-    - Interpretable for engineering stakeholders
-
-Functions:
-    train_model: Fit a RandomForestRegressor.
-    evaluate_model: Compute RMSE, MAE, and R² metrics.
-    get_feature_importance: Extract sorted feature importances.
-    get_predictions: Generate RUL predictions from a fitted model.
-    save_model: Serialize a model to disk.
-    load_model: Load a serialized model from disk.
+Includes functions for training, evaluation, feature importance,
+and saving/loading models.
 """
 
 import os
@@ -32,7 +15,7 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
 
-# ── Training ──────────────────────────────────────────────────────────
+# Training
 
 
 def train_model(
@@ -55,10 +38,6 @@ def train_model(
     Returns:
         A fitted ``RandomForestRegressor`` instance.
 
-    Example:
-        >>> model = train_model(X_train, y_train, n_estimators=100)
-        >>> model.n_features_in_
-        14
     """
     model = RandomForestRegressor(
         n_estimators=n_estimators,
@@ -70,7 +49,7 @@ def train_model(
     return model
 
 
-# ── Evaluation ────────────────────────────────────────────────────────
+# Evaluation
 
 
 def evaluate_model(
@@ -93,10 +72,6 @@ def evaluate_model(
     Returns:
         Dictionary with keys ``rmse``, ``mae``, ``r2``.
 
-    Example:
-        >>> metrics = evaluate_model(model, X_test, y_test)
-        >>> metrics["rmse"]
-        23.45
     """
     y_pred = model.predict(X_test)
 
@@ -107,7 +82,7 @@ def evaluate_model(
     }
 
 
-# ── Feature Importance ────────────────────────────────────────────────
+# Feature Importance
 
 
 def get_feature_importance(
@@ -128,13 +103,7 @@ def get_feature_importance(
         DataFrame with columns ``feature`` and ``importance``, sorted
         descending by importance.
 
-    Raises:
-        ValueError: If *feature_names* length does not match
-                    ``model.n_features_in_``.
 
-    Example:
-        >>> importance_df = get_feature_importance(model, X_train.columns.tolist())
-        >>> importance_df.head(3)
     """
     if len(feature_names) != model.n_features_in_:
         raise ValueError(
@@ -152,7 +121,7 @@ def get_feature_importance(
     return importance_df
 
 
-# ── Predictions ───────────────────────────────────────────────────────
+# Predictions
 
 
 def get_predictions(
@@ -168,15 +137,11 @@ def get_predictions(
     Returns:
         NumPy array of predicted RUL values.
 
-    Example:
-        >>> preds = get_predictions(model, X_test)
-        >>> preds.shape[0] == X_test.shape[0]
-        True
     """
     return model.predict(X)
 
 
-# ── Persistence ───────────────────────────────────────────────────────
+# Persistence
 
 
 def save_model(model: RandomForestRegressor, filepath: str) -> None:
@@ -188,8 +153,6 @@ def save_model(model: RandomForestRegressor, filepath: str) -> None:
         model: The model to save.
         filepath: Destination path (e.g., ``models/rf_rul_model.joblib``).
 
-    Example:
-        >>> save_model(model, "models/rf_rul_model.joblib")
     """
     os.makedirs(os.path.dirname(filepath), exist_ok=True)
     joblib.dump(model, filepath)
@@ -204,11 +167,7 @@ def load_model(filepath: str) -> RandomForestRegressor:
     Returns:
         The deserialized model object.
 
-    Raises:
-        FileNotFoundError: If *filepath* does not exist.
 
-    Example:
-        >>> model = load_model("models/rf_rul_model.joblib")
     """
     if not os.path.isfile(filepath):
         raise FileNotFoundError(f"Model file not found: {filepath}")
