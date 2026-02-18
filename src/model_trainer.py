@@ -33,10 +33,10 @@ def train_model(
         n_estimators: Number of trees in the forest.  Default 100.
         random_state: Seed for reproducibility.  Default 42.
         **kwargs: Additional keyword arguments passed to
-                  ``RandomForestRegressor``.
+                  RandomForestRegressor.
 
     Returns:
-        A fitted ``RandomForestRegressor`` instance.
+        A fitted RandomForestRegressor instance.
 
     """
     model = RandomForestRegressor(
@@ -59,18 +59,15 @@ def evaluate_model(
 ) -> dict[str, float]:
     """Evaluate model performance on test data.
 
-    Computes three regression metrics:
-        - **RMSE** – Root Mean Squared Error (penalises large errors).
-        - **MAE** – Mean Absolute Error (average magnitude of error).
-        - **R²** – Coefficient of determination (variance explained).
+    Computes RMSE, MAE, and R² on the test data.
 
     Args:
-        model: A fitted regression model with a ``predict`` method.
+        model: A fitted regression model with a predict method.
         X_test: Test feature matrix.
         y_test: True RUL values for test data.
 
     Returns:
-        Dictionary with keys ``rmse``, ``mae``, ``r2``.
+        Dictionary with keys rmse, mae, r2.
 
     """
     y_pred = model.predict(X_test)
@@ -91,16 +88,15 @@ def get_feature_importance(
 ) -> pd.DataFrame:
     """Extract and sort feature importances from a fitted model.
 
-    Uses the Gini-importance (mean decrease in impurity) computed by
-    ``RandomForestRegressor``.
+    Uses the built-in feature importance from the RandomForest model.
 
     Args:
-        model: A fitted ``RandomForestRegressor``.
+        model: A fitted RandomForestRegressor.
         feature_names: List of feature column names matching the order
                        used during training.
 
     Returns:
-        DataFrame with columns ``feature`` and ``importance``, sorted
+        DataFrame with columns feature and importance, sorted
         descending by importance.
 
 
@@ -151,7 +147,7 @@ def save_model(model: RandomForestRegressor, filepath: str) -> None:
 
     Args:
         model: The model to save.
-        filepath: Destination path (e.g., ``models/rf_rul_model.joblib``).
+        filepath: Destination path (e.g., models/rf_rul_model.joblib).
 
     """
     os.makedirs(os.path.dirname(filepath), exist_ok=True)

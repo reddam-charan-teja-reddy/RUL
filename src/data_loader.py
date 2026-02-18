@@ -64,10 +64,10 @@ def load_dataset(filepath: str) -> pd.DataFrame:
 
     Args:
         filepath: Absolute or relative path to the .txt data file
-                  (e.g., ``data/raw/train_FD001.txt``).
+                  (e.g., data/raw/train_FD001.txt).
 
     Returns:
-        DataFrame with 26 columns named according to ``COLUMN_NAMES``.
+        DataFrame with 26 columns named according to COLUMN_NAMES.
 
 
     """
@@ -101,7 +101,7 @@ def load_rul(filepath: str) -> pd.Series:
     test engine at its last recorded cycle.
 
     Args:
-        filepath: Path to the RUL file (e.g., ``data/raw/RUL_FD001.txt``).
+        filepath: Path to the RUL file (e.g., data/raw/RUL_FD001.txt).
 
     Returns:
         A pandas Series of RUL values indexed from 1 (matching engine IDs).
@@ -128,11 +128,11 @@ def validate_columns(df: pd.DataFrame) -> dict[str, Any]:
 
     Returns:
         A dictionary with keys:
-            - ``valid`` (bool): ``True`` if schema is correct.
-            - ``expected`` (list[str]): Expected column names.
-            - ``actual`` (list[str]): Actual column names.
-            - ``missing`` (list[str]): Columns expected but absent.
-            - ``extra`` (list[str]): Columns present but unexpected.
+            - valid (bool): True if schema is correct.
+            - expected (list[str]): Expected column names.
+            - actual (list[str]): Actual column names.
+            - missing (list[str]): Columns expected but absent.
+            - extra (list[str]): Columns present but unexpected.
 
     """
     expected = set(COLUMN_NAMES)
@@ -152,8 +152,8 @@ def validate_data_integrity(df: pd.DataFrame) -> dict[str, Any]:
 
     Checks performed:
         1. No null/NaN values
-        2. ``engine_id`` values are positive integers
-        3. ``cycle`` values are positive integers
+        2. engine_id values are positive integers
+        3. cycle values are positive integers
         4. Cycles are sequential (starting at 1) per engine
         5. No fully duplicated rows
         6. Sensor values are finite (no inf/-inf)
@@ -162,7 +162,7 @@ def validate_data_integrity(df: pd.DataFrame) -> dict[str, Any]:
         df: DataFrame to validate (must already have correct column names).
 
     Returns:
-        A dictionary with a ``passed`` boolean and detailed results for
+        A dictionary with a passed boolean and detailed results for
         each check.
 
     """
@@ -248,14 +248,14 @@ def get_dataset_summary(df: pd.DataFrame) -> dict[str, Any]:
 
     Returns:
         Dictionary containing:
-            - ``num_rows``: Total number of rows.
-            - ``num_columns``: Number of columns.
-            - ``num_engines``: Number of unique engines.
-            - ``num_sensors``: Number of sensor columns present.
-            - ``avg_cycles_per_engine``: Mean lifecycle length.
-            - ``min_cycles``: Shortest engine lifecycle.
-            - ``max_cycles``: Longest engine lifecycle.
-            - ``dtypes``: Column dtype summary.
+            - num_rows: Total number of rows.
+            - num_columns: Number of columns.
+            - num_engines: Number of unique engines.
+            - num_sensors: Number of sensor columns present.
+            - avg_cycles_per_engine: Mean lifecycle length.
+            - min_cycles: Shortest engine lifecycle.
+            - max_cycles: Longest engine lifecycle.
+            - dtypes: Column dtype summary.
 
     """
     cycles_per_engine = df.groupby("engine_id")["cycle"].max()

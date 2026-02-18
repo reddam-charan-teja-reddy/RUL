@@ -23,21 +23,19 @@ def detect_anomalies_zscore(
 ) -> pd.DataFrame:
     """Flag rows where any sensor Z-score exceeds the threshold.
 
-    For each selected column, the Z-score is computed as
-    ``(x - mean) / std``.  A row is flagged as anomalous if **any** of
-    its sensor Z-scores exceed *threshold* in absolute value.
+    Computes the Z-score for each sensor column and flags rows where
+    any sensor has a Z-score above the threshold.
 
     Args:
         df: DataFrame with sensor columns (raw or processed).
         columns: Sensor columns to evaluate.  Defaults to all sensor
-                 columns present in *df*.
-        threshold: Absolute Z-score cutoff.  Default is 3.0
-                   (≈ 0.27 % of normally-distributed data).
+                 columns present in df.
+        threshold: Z-score cutoff.  Default is 3.0.
 
     Returns:
-        A copy of *df* with two additional columns:
-            - ``is_anomaly`` (bool): ``True`` for anomalous rows.
-            - ``max_zscore`` (float): The maximum absolute Z-score
+        A copy of df with two additional columns:
+            - is_anomaly (bool): True for anomalous rows.
+            - max_zscore (float): The maximum absolute Z-score
               across evaluated sensors for that row.
 
 
@@ -74,17 +72,17 @@ def get_anomaly_summary(df: pd.DataFrame) -> dict[str, Any]:
     """Aggregate anomaly statistics from a flagged DataFrame.
 
     Args:
-        df: DataFrame containing ``is_anomaly`` and ``engine_id`` columns
-            (output of :func:`detect_anomalies_zscore`).
+        df: DataFrame containing is_anomaly and engine_id columns
+            (output of detect_anomalies_zscore).
 
     Returns:
         Dictionary with:
-            - ``total_rows``: Total number of data rows.
-            - ``total_anomalies``: Count of anomalous rows.
-            - ``anomaly_percentage``: Percentage of rows flagged.
-            - ``engines_with_anomalies``: Number of engines that have
+            - total_rows: Total number of data rows.
+            - total_anomalies: Count of anomalous rows.
+            - anomaly_percentage: Percentage of rows flagged.
+            - engines_with_anomalies: Number of engines that have
               at least one anomaly.
-            - ``anomalies_per_engine``: Dictionary mapping engine_id to
+            - anomalies_per_engine: Dictionary mapping engine_id to
               its anomaly count (only engines with anomalies > 0).
 
 
@@ -150,7 +148,7 @@ def get_anomaly_details(
         engine_id: The engine to inspect.
 
     Returns:
-        DataFrame containing only the anomalous rows for *engine_id*.
+        DataFrame containing only the anomalous rows for engine_id.
         Returns an empty DataFrame if no anomalies exist for that engine.
 
     """

@@ -31,7 +31,7 @@ def plot_sensor_trends(
     """Plot sensor values over cycles for a single engine.
 
     Args:
-        df: DataFrame containing ``engine_id``, ``cycle``, and
+        df: DataFrame containing engine_id, cycle, and
             sensor columns.
         engine_id: The engine to plot.
         sensors: List of sensor column names to include.
@@ -70,7 +70,7 @@ def plot_degradation(
     """Plot RUL vs cycle for selected engines.
 
     Args:
-        df: DataFrame containing ``engine_id``, ``cycle``, and ``RUL``.
+        df: DataFrame containing engine_id, cycle, and RUL.
         engine_ids: List of engine IDs to overlay.
 
     Returns:
@@ -173,7 +173,7 @@ def plot_anomalies(
     """Plot a sensor trend with anomaly points highlighted.
 
     Args:
-        df: Anomaly-flagged DataFrame with ``is_anomaly`` column.
+        df: Anomaly-flagged DataFrame with is_anomaly column.
         engine_id: Engine to plot.
         sensor: Sensor column to display.
 
@@ -279,9 +279,9 @@ def plot_feature_importance(
     """Horizontal bar chart of top-N feature importances.
 
     Args:
-        importance_df: DataFrame with ``feature`` and ``importance``
+        importance_df: DataFrame with feature and importance
                        columns (output of
-                       :func:`model_trainer.get_feature_importance`).
+                       model_trainer.get_feature_importance).
         top_n: Number of features to display.  Default 10.
 
     Returns:
@@ -304,7 +304,7 @@ def plot_rul_distribution(df: pd.DataFrame) -> plt.Figure:
     """Plot the distribution of RUL values in the dataset.
 
     Args:
-        df: DataFrame with a ``RUL`` column.
+        df: DataFrame with a RUL column.
 
     Returns:
         A matplotlib Figure.

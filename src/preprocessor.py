@@ -20,20 +20,20 @@ from src.data_loader import SENSOR_COLUMNS, OP_SETTING_COLUMNS
 def compute_rul(df: pd.DataFrame, clip_limit: int | None = 125) -> pd.DataFrame:
     """Compute Remaining Useful Life for each engine cycle.
 
-    RUL is defined as ``max_cycle_for_engine - current_cycle``. The last
+    RUL is defined as max_cycle_for_engine - current_cycle. The last
     cycle of each engine has RUL = 0 (point of failure).
 
-    Optionally clips RUL at *clip_limit* (piecewise-linear degradation
-    model).  When an engine has many cycles remaining, the exact number
-    is less meaningful — clipping at 125 is standard practice for FD001.
+    Optionally clips RUL at clip_limit so that early cycles don't
+    have extremely high values. Clipping at 125 is a common choice
+    for FD001.
 
     Args:
-        df: DataFrame containing ``engine_id`` and ``cycle`` columns.
-        clip_limit: Maximum RUL value.  Set to ``None`` to disable
+        df: DataFrame containing engine_id and cycle columns.
+        clip_limit: Maximum RUL value.  Set to None to disable
                     clipping.  Default is 125 (standard for FD001).
 
     Returns:
-        A copy of *df* with an additional ``RUL`` column.
+        A copy of df with an additional RUL column.
 
 
     """
@@ -65,7 +65,7 @@ def identify_low_variance_sensors(
 
     Low-variance sensors carry little information and may add noise to
     models.  In CMAPSS FD001, sensors 1, 5, 6, 10, 16, 18, 19 and
-    ``op_setting_3`` are typically near-constant.
+    op_setting_3 are typically near-constant.
 
     Args:
         df: DataFrame with sensor columns.
@@ -75,7 +75,7 @@ def identify_low_variance_sensors(
                  plus operational settings.
 
     Returns:
-        List of column names whose variance is below *threshold*.
+        List of column names whose variance is below threshold.
 
     """
     if columns is None:
@@ -112,19 +112,19 @@ def normalize_features(
 ) -> tuple[pd.DataFrame, MinMaxScaler]:
     """Apply MinMax normalization to selected feature columns.
 
-    If no *scaler* is provided, a new one is fitted on *df*.  Passing a
+    If no scaler is provided, a new one is fitted on df.  Passing a
     pre-fitted scaler (e.g., from the training set) allows consistent
     transformation of test data.
 
     Args:
         df: DataFrame to normalize.
         columns: Columns to scale.  Defaults to all sensor columns
-                 present in *df*.
-        scaler: A pre-fitted ``MinMaxScaler``.  If ``None``, a new
+                 present in df.
+        scaler: A pre-fitted MinMaxScaler.  If None, a new
                 scaler is fitted on *df[columns]*.
 
     Returns:
-        A tuple of ``(normalized_df, fitted_scaler)``.
+        A tuple of (normalized_df, fitted_scaler).
 
     """
     result = df.copy()
@@ -153,13 +153,13 @@ def prepare_features_and_target(
 ) -> tuple[pd.DataFrame, pd.Series]:
     """Split a processed DataFrame into feature matrix X and target y.
 
-    ``engine_id``, ``cycle``, and ``RUL`` are excluded from features.
+    engine_id, cycle, and RUL are excluded from features.
 
     Args:
-        df: Processed DataFrame containing a ``RUL`` column.
+        df: Processed DataFrame containing a RUL column.
 
     Returns:
-        Tuple ``(X, y)`` where X is the feature DataFrame and y is the
+        Tuple (X, y) where X is the feature DataFrame and y is the
         RUL Series.
 
 
